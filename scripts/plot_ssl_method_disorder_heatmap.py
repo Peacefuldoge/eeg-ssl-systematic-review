@@ -130,11 +130,11 @@ def draw(counts, method_totals, output_dir: Path, mode: str, dpi: int):
         filename = "SSL_method_disorder_within_disorder_percent"
     configure_export_style()
     plt.rcParams.update({
-        "font.size": 13, "axes.labelsize": 14, "xtick.labelsize": 13,
-        "ytick.labelsize": 13,
+        "font.size": 16, "axes.labelsize": 17, "xtick.labelsize": 15,
+        "ytick.labelsize": 15,
     })
     fig, ax = plt.subplots(figsize=(8.5, 6.0))
-    fig.subplots_adjust(left=0.385, right=0.88, top=0.82, bottom=0.10)
+    fig.subplots_adjust(left=0.35, right=0.88, top=0.78, bottom=0.10)
     cmap = plt.colormaps["Blues"].copy()
     cmap.set_bad("#ededed")
     im = ax.pcolormesh(np.arange(len(METHODS) + 1) - 0.5,
@@ -144,8 +144,9 @@ def draw(counts, method_totals, output_dir: Path, mode: str, dpi: int):
     ax.set_xlim(-0.5, len(METHODS) - 0.5)
     ax.set_ylim(len(diseases) - 0.5, -0.5)
     xticklabels = [m.replace(" SSL", "") + f"\n(n = {method_totals[m]})" for m in METHODS]
-    yticklabels = [textwrap.fill(d, width=30, break_long_words=False, break_on_hyphens=False)
-                  + f"  (n = {int(n)})" for d, n in zip(diseases, disease_totals)]
+    yticklabels = [textwrap.fill(f"{d}  (n\u00a0=\u00a0{int(n)})", width=26,
+                                break_long_words=False, break_on_hyphens=False)
+                   for d, n in zip(diseases, disease_totals)]
     ax.set_xticks(range(len(METHODS)), labels=xticklabels)
     ax.set_yticks(range(len(diseases)), labels=yticklabels)
     ax.xaxis.tick_top()
@@ -163,12 +164,12 @@ def draw(counts, method_totals, output_dir: Path, mode: str, dpi: int):
             value = values[i, j]
             label = "—" if np.isnan(value) else (str(counts[i, j]) if mode == "count" else f"{value:.0f}%")
             color = "white" if np.isfinite(value) and value > 0.58 * vmax else "#242424"
-            ax.text(j, i, label, ha="center", va="center", color=color, fontsize=13)
-    cb_ax = fig.add_axes([0.90, 0.18, 0.022, 0.58])
+            ax.text(j, i, label, ha="center", va="center", color=color, fontsize=17)
+    cb_ax = fig.add_axes([0.895, 0.18, 0.019, 0.54])
     colorbar = fig.colorbar(im, cax=cb_ax)
     if colorbar.solids is not None:
         colorbar.solids.set_rasterized(False)
-    colorbar.set_label(colorbar_label, labelpad=10)
+    colorbar.set_label(colorbar_label, labelpad=10 if mode == "count" else 5)
     if mode == "count":
         colorbar.locator = MaxNLocator(nbins=6, integer=True)
         colorbar.update_ticks()
